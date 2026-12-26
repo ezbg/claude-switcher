@@ -1,0 +1,33 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      upload:
+        # Off by default: on a public repository anyone signed in to GitHub can
+        # download artifacts, and the license restricts sharing binaries.
+        description: Keep the installer as a downloadable artifact
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      # Restore, Release build, Core tests, dependency check, installer.
+      - run: ./tools/Build-Installer.ps1
+        shell: pwsh
+      - if: inputs.upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: ClaudeSwitcher-Setup
+          path: installer/Output/*.exe
+          if-no-files-found: error
+          retention-days: 1

@@ -1,0 +1,76 @@
+namespace ClaudeSwitcher
+{
+    // One card on the profiles page: a saved profile, or the built-in card
+    // for Claude's own default data.
+    runtimeclass ProfileCardViewModel : Microsoft.UI.Xaml.Data.INotifyPropertyChanged
+    {
+        String Id { get; };
+        String Name { get; };
+        String Note { get; };
+        String AccentColorHex { get; };
+        Windows.UI.Color AccentColor { get; };
+        // Letter on the card's badge, black or white depending on AccentColor.
+        String Initial { get; };
+        Windows.UI.Color InitialColor { get; };
+        Boolean IsDefault { get; };
+        Boolean IsRunning { get; };
+        Boolean CanLaunch { get; };
+        Boolean CanMoveLeft { get; };
+        Boolean CanMoveRight { get; };
+        String PrimaryActionText { get; };
+        // Tooltips and screen reader names, which say which profile is meant.
+        String PrimaryActionName { get; };
+        String MoreOptionsName { get; };
+        Microsoft.UI.Xaml.Visibility RunningVisibility { get; };
+        // Edit, Start menu entry and delete apply to saved profiles only.
+        Microsoft.UI.Xaml.Visibility ManageVisibility { get; };
+    }
+
+    runtimeclass ProfilesViewModel : Microsoft.UI.Xaml.Data.INotifyPropertyChanged
+    {
+        Windows.Foundation.Collections.IObservableVector<ProfileCardViewModel> Cards { get; };
+        String StatusText { get; };
+        Boolean CanAddProfiles { get; };
+        Microsoft.UI.Xaml.Visibility EmptyHintVisibility { get; };
+
+        Boolean IsMessageOpen { get; };
+        String MessageTitle { get; };
+        String MessageText { get; };
+        Microsoft.UI.Xaml.Controls.InfoBarSeverity MessageSeverity { get; };
+        void DismissMessage();
+
+        Boolean IsSignInHintOpen { get; };
+        void DismissSignInHint();
+
+        // False, with the reason shown as a message, when Claude did not start.
+        Boolean Launch(String id);
+        // Each returns an empty string on success, otherwise the reason to
+        // show in the dialog that is still open.
+        String AddProfile(String name, String note, String accentColor);
+        String UpdateProfile(String id, String name, String note, String accentColor);
+        // False, with the reason shown as a message, when the profile cannot
+        // be deleted right now (for example because it is running).
+        Boolean CanDeleteProfile(String id);
+        void DeleteProfile(String id);
+        // Shifts a saved profile by offset places; the order is kept on disk.
+        void MoveProfile(String id, Int32 offset);
+        void CreateDesktopShortcut(String id);
+        void CreateStartMenuShortcut(String id);
+        void OpenDataFolder(String id);
+
+        void RefreshRunningState();
+        void SetStatusUpdatesPaused(Boolean paused);
+    }
+
+    runtimeclass SettingsViewModel : Microsoft.UI.Xaml.Data.INotifyPropertyChanged
+    {
+        // 0 = follow Windows, 1 = light, 2 = dark.
+        Int32 ThemeIndex;
+        Boolean CloseToTray;
+        Boolean StartWithWindows;
+
+        Boolean IsErrorOpen { get; };
+        String ErrorText { get; };
+        void DismissError();
+    }
+}
