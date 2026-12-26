@@ -64,9 +64,10 @@ function Get-InnoCompiler {
         'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1'
     )
     foreach ($key in $registryKeys) {
-        $location = (Get-ItemProperty -Path $key -Name 'InstallLocation' -ErrorAction SilentlyContinue).InstallLocation
-        if ($location) {
-            $candidate = Join-Path $location 'ISCC.exe'
+        # Strict mode throws on a property of $null, so test the entry first.
+        $entry = Get-ItemProperty -Path $key -Name 'InstallLocation' -ErrorAction SilentlyContinue
+        if ($entry -and $entry.InstallLocation) {
+            $candidate = Join-Path $entry.InstallLocation 'ISCC.exe'
             if (Test-Path -LiteralPath $candidate) {
                 return $candidate
             }
@@ -115,6 +116,34 @@ Write-Host 'Verifying the dependency closure...' -ForegroundColor White
 & (Join-Path $PSScriptRoot 'Verify-Dependencies.ps1') -OutputPath $releaseOutput
 if ($LASTEXITCODE -ne 0) {
     throw 'Dependency verification failed, so no installer was produced.'
+}
+
+# Microsoft's terms require these texts to ship with its libraries. Copying them
+# from the restored packages keeps them in step with the versions in use.
+$noticesDirectory = Join-Path $repositoryRoot 'x64\Release\Notices'
+if (Test-Path -LiteralPath $noticesDirectory) {
+    Remove-Item -LiteralPath $noticesDirectory -Recurse -Force
+}
+$null = New-Item -ItemType Directory -Path $noticesDirectory
+[xml] $packagesConfig = Get-Content -LiteralPath (Join-Path $repositoryRoot 'src\ClaudeSwitcher\packages.config') -Raw
+foreach ($package in $packagesConfig.packages.package) {
+    # The SDK build tools compile the app but do not ship with it.
+    if ($package.id -like 'Microsoft.Windows.SDK.BuildTools*') {
+        continue
+    }
+    $packageName = "$($package.id).$($package.version)"
+    $texts = @(Get-ChildItem -LiteralPath (Join-Path $repositoryRoot "packages\$packageName") -File |
+        Where-Object { $_.Name -match '^(license|notice|thirdpartynotices)(\.txt)?$' })
+    if (-not $texts) {
+        throw "No license text was found in the $packageName package."
+    }
+    foreach ($text in $texts) {
+        Copy-Item -LiteralPath $text.FullName -Destination (Join-Path $noticesDirectory "$packageName--$($text.Name)")
+    }
+}
+
+if (-not (Test-Path -LiteralPath (Join-Path $repositoryRoot 'LICENSE'))) {
+    Write-Warning 'LICENSE is missing from the repository, so this installer carries no license for the app itself. Restore it before sharing the installer.'
 }
 
 $iscc = Get-InnoCompiler

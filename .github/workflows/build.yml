@@ -24,6 +24,9 @@ jobs:
       # Restore, Release build, Core tests, dependency check, installer.
       - run: ./tools/Build-Installer.ps1
         shell: pwsh
+      # Install, start, reinstall over the running app, then uninstall.
+      - run: ./tools/Test-Installer.ps1
+        shell: pwsh
       - if: inputs.upload
         uses: actions/upload-artifact@v7
         with:

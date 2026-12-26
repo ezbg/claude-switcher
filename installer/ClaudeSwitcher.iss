@@ -62,7 +62,9 @@ OutputBaseFilename=ClaudeSwitcher-{#AppVersion}-Setup
 SetupIconFile={#RepositoryRoot}\src\ClaudeSwitcher\Assets\AppIcon.ico
 UninstallDisplayIcon={app}\{#AppExeName}
 UninstallDisplayName={#AppName}
+#if FileExists(AddBackslash(SourcePath) + RepositoryRoot + "\LICENSE")
 LicenseFile={#RepositoryRoot}\LICENSE
+#endif
 
 ; A running copy is closed in PrepareToInstall below. Restart Manager stays on
 ; as a fallback for anything that still holds a file open.
@@ -83,11 +85,12 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#SourceRoot}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; \
     Excludes: "*.pdb,*.lib,*.exp,*.winmd,*.ipdb,*.iobj,*.appxrecipe,AppxManifest.xml"
 
-Source: "{#RepositoryRoot}\LICENSE"; DestDir: "{app}\licenses"; DestName: "LICENSE.txt"; Flags: ignoreversion
-Source: "{#RepositoryRoot}\licenses\NOTICE.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
-Source: "{#RepositoryRoot}\licenses\TERMS-AND-CONDITIONS.md"; DestDir: "{app}\licenses"; Flags: ignoreversion
-Source: "{#RepositoryRoot}\licenses\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
-Source: "{#RepositoryRoot}\licenses\third-party\*"; DestDir: "{app}\licenses\third-party"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#RepositoryRoot}\LICENSE"; DestDir: "{app}\licenses"; DestName: "LICENSE.txt"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "{#RepositoryRoot}\licenses\NOTICE.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "{#RepositoryRoot}\licenses\TERMS-AND-CONDITIONS.md"; DestDir: "{app}\licenses"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "{#RepositoryRoot}\licenses\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion skipifsourcedoesntexist
+; Collected from the NuGet packages by tools\Build-Installer.ps1.
+Source: "..\x64\Release\Notices\*"; DestDir: "{app}\licenses\third-party"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"; AppUserModelID: "{#AppUserModelId}"
