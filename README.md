@@ -33,23 +33,6 @@ It builds the app, runs the tests and leaves the installer in `installer\Output`
 - **Deleting a profile:** Sends its folder to the Recycle Bin, and is refused while Claude is running in it.
 - **Tray menu:** Turn on **Close to tray** in Settings, then right-click the icon.
 
-## Credits and changes
-
-A modified version of [Claude Switcher](https://github.com/xMags/Claude-Switcher) by Debashis Das (Last Projects), who does not maintain or support this one.
-
-**1.1.0, 27 December 2026**
-
-- Added: launch from the tray menu, keyboard shortcuts, moving cards, letter badges, clay theme.
-- Fixed: a 101st profile made the whole list unreadable at the next start.
-- Fixed: buttons stayed greyed out after installing Claude until the app was restarted.
-- Fixed: two profiles with similar names could overwrite each other's shortcut.
-- Fixed: the window could open taller than a small screen.
-- Fixed: screen readers read the same "Open" and "More options" on every card.
-
-Source available, not open source: [Last Projects License 1.0](LICENSE), [notices](licenses). Not made or endorsed by Anthropic. "Claude" is a trademark of Anthropic.
-
----
-
 <div align="center">
   <sub>Found a bug? <a href="https://github.com/ezbg/claude-switcher/issues">Open an issue</a>.</sub>
 </div>
