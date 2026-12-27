@@ -7,8 +7,10 @@
 #include "Core/ProfileStore.h"
 #include "Core/ProfileValidation.h"
 #include "Core/ShortcutWriter.h"
+#include "Core/TrayTooltip.h"
 
 #include <windows.h>
+#include <shellapi.h>
 
 #include <winrt/base.h>
 
@@ -599,6 +601,36 @@ namespace
         cleanup();
     }
 
+    void TestTrayTooltip()
+    {
+        auto const processId = GetCurrentProcessId();
+        Require(!core::SetClaudeTrayTooltip(processId, L"Work"), "a process without a tray window is left alone");
+
+        // The way Electron owns its icon: a hidden popup of this class.
+        WNDCLASSW windowClass{};
+        windowClass.lpfnWndProc = DefWindowProcW;
+        windowClass.hInstance = GetModuleHandleW(nullptr);
+        windowClass.lpszClassName = L"Electron_NotifyIconHostWindow";
+        RegisterClassW(&windowClass);
+        NOTIFYICONDATAW data{};
+        data.cbSize = sizeof(data);
+        data.hWnd = CreateWindowW(windowClass.lpszClassName, nullptr, WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, windowClass.hInstance, nullptr);
+        Require(data.hWnd != nullptr, "test window created");
+        data.uID = 7; // An icon re-created a few times.
+        data.uFlags = NIF_ICON | NIF_TIP;
+        data.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+        wcscpy_s(data.szTip, L"Claude");
+
+        // Without a taskbar (some build machines) there is no icon to rename.
+        auto const added = Shell_NotifyIconW(NIM_ADD, &data) != FALSE;
+        auto const renamed = core::SetClaudeTrayTooltip(processId, std::wstring(200, L'x'));
+        auto const renamedOther = core::SetClaudeTrayTooltip(processId + 1, L"Work");
+        Shell_NotifyIconW(NIM_DELETE, &data);
+        DestroyWindow(data.hWnd);
+        Require(renamed == added, "the icon is found and an overlong name is cut");
+        Require(!renamedOther, "another process's icon is left alone");
+    }
+
     struct TestCase
     {
         char const* Name;
@@ -628,6 +660,7 @@ int wmain()
         { "shortcut files", TestShortcutFiles },
         { "app settings", TestAppSettings },
         { "startup registration", TestStartupRegistration },
+        { "tray tooltip", TestTrayTooltip },
     };
 
     auto failures = 0;

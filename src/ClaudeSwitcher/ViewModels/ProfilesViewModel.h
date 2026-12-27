@@ -65,7 +65,8 @@ namespace winrt::ClaudeSwitcher::implementation
         void OpenDataFolder(winrt::hstring const& id);
 
         void RefreshRunningState();
-        void SetStatusUpdatesPaused(bool paused);
+        void StartStatusUpdates(bool windowHidden);
+        void StopStatusUpdates();
 
         winrt::event_token PropertyChanged(Microsoft::UI::Xaml::Data::PropertyChangedEventHandler const& handler);
         void PropertyChanged(winrt::event_token const& token) noexcept;
@@ -74,7 +75,7 @@ namespace winrt::ClaudeSwitcher::implementation
         void AttachOwnerWindow(HWND owner) noexcept;
 
         // Looks for Claude and its running sessions before returning, for the
-        // tray menu: status updates are paused while the window is hidden.
+        // tray menu: status updates are slower while the window is hidden.
         void RefreshNow();
 
     private:

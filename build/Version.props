@@ -5,7 +5,7 @@
     resource and the installer (tools\Build-Installer.ps1) both read it.
   -->
   <PropertyGroup>
-    <ClaudeSwitcherVersion>1.1.0</ClaudeSwitcherVersion>
+    <ClaudeSwitcherVersion>1.1.1</ClaudeSwitcherVersion>
   </PropertyGroup>
   <PropertyGroup>
     <ClaudeSwitcherVersionCommas>$(ClaudeSwitcherVersion.Replace('.', ',')),0</ClaudeSwitcherVersionCommas>

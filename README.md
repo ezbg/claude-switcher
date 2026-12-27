@@ -32,6 +32,7 @@ It builds the app, runs the tests and leaves the installer in `installer\Output`
 - **Your current account:** The Default card. Never moved, never changed.
 - **Deleting a profile:** Sends its folder to the Recycle Bin, and is refused while Claude is running in it.
 - **Tray menu:** Turn on **Close to tray** in Settings, then right-click the icon.
+- **Which Claude is which:** Hover a Claude icon in the tray to see its profile name. Claude Switcher has to be running to set it.
 
 <div align="center">
   <sub>Found a bug? <a href="https://github.com/ezbg/claude-switcher/issues">Open an issue</a>.</sub>

@@ -20,7 +20,7 @@
                 Width="16"
                 Height="16"
                 VerticalAlignment="Center"
-                Source="ms-appx:///Assets/AppIcon.ico" />
+                Source="ms-appx:///Assets/AppIcon.png" />
             <TextBlock
                 Grid.Column="1"
                 VerticalAlignment="Center"

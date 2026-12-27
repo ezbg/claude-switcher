@@ -1,16 +1,10 @@
 #include "pch.h"
 #include "ViewModels/StatusPoller.h"
 
-#include <chrono>
 #include <utility>
 
 namespace ClaudeSwitcher::ViewModels
 {
-    namespace
-    {
-        constexpr std::chrono::seconds PollInterval{ 2 };
-    }
-
     StatusPoller::StatusPoller(
         winrt::Microsoft::UI::Dispatching::DispatcherQueue queue,
         std::wstring packageFamilyName,
@@ -21,7 +15,6 @@ namespace ClaudeSwitcher::ViewModels
     {
         m_state->Handler = std::move(handler);
         m_timer = m_queue.CreateTimer();
-        m_timer.Interval(PollInterval);
         m_timer.IsRepeating(true);
         // The timer belongs to this object and is stopped in the destructor,
         // so the raw this capture cannot outlive it.
@@ -37,10 +30,11 @@ namespace ClaudeSwitcher::ViewModels
         m_state.reset();
     }
 
-    void StatusPoller::Start()
+    void StatusPoller::Start(std::chrono::seconds interval)
     {
-        if (!m_timer.IsRunning())
+        if (!m_timer.IsRunning() || m_timer.Interval() != interval)
         {
+            m_timer.Interval(interval);
             m_timer.Start();
             RefreshNow();
         }

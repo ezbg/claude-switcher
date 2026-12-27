@@ -176,6 +176,10 @@
     <Image Include="Assets\AppIcon.ico">
       <DeploymentContent>true</DeploymentContent>
     </Image>
+    <!-- For XAML, which only draws the first (16 px) image of an .ico. -->
+    <Image Include="Assets\AppIcon.png">
+      <DeploymentContent>true</DeploymentContent>
+    </Image>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

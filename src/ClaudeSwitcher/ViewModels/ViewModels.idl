@@ -59,7 +59,9 @@ namespace ClaudeSwitcher
         void OpenDataFolder(String id);
 
         void RefreshRunningState();
-        void SetStatusUpdatesPaused(Boolean paused);
+        // Slower while the window is hidden: only Claude's tray icons are kept named then.
+        void StartStatusUpdates(Boolean windowHidden);
+        void StopStatusUpdates();
     }
 
     runtimeclass SettingsViewModel : Microsoft.UI.Xaml.Data.INotifyPropertyChanged

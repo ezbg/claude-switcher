@@ -10,6 +10,7 @@
 #include "Core/ProfileFolders.h"
 #include "Core/ShortcutWriter.h"
 #include "Core/SystemError.h"
+#include "Core/TrayTooltip.h"
 #include "Shell/AppPaths.h"
 #include "ViewModels/ProfileCardViewModel.h"
 
@@ -31,6 +32,18 @@ namespace winrt::ClaudeSwitcher::implementation
         constexpr wchar_t DefaultCardName[] = L"Default";
         constexpr wchar_t DefaultCardColor[] = L"#D97757";
         constexpr std::chrono::seconds MessageLifetime{ 6 };
+        constexpr std::chrono::seconds VisiblePollInterval{ 2 };
+        constexpr std::chrono::seconds HiddenPollInterval{ 10 };
+
+        // Repeated after every scan, because Claude and Explorer both put "Claude" back when they re-create the icon.
+        winrt::fire_and_forget NameTrayIcons(std::vector<std::pair<std::uint32_t, std::wstring>> sessions)
+        {
+            co_await winrt::resume_background();
+            for (auto const& [processId, name] : sessions)
+            {
+                core::SetClaudeTrayTooltip(processId, name);
+            }
+        }
 
         winrt::hstring DescribeError(std::system_error const& error)
         {
@@ -537,17 +550,16 @@ namespace winrt::ClaudeSwitcher::implementation
         m_poller->RefreshNow();
     }
 
-    void ProfilesViewModel::SetStatusUpdatesPaused(bool paused)
+    void ProfilesViewModel::StartStatusUpdates(bool windowHidden)
     {
         EnsurePoller();
-        if (paused)
-        {
-            m_poller->Stop();
-        }
-        else
-        {
-            m_poller->Start();
-        }
+        m_poller->Start(windowHidden ? HiddenPollInterval : VisiblePollInterval);
+    }
+
+    void ProfilesViewModel::StopStatusUpdates()
+    {
+        EnsurePoller();
+        m_poller->Stop();
     }
 
     winrt::event_token ProfilesViewModel::PropertyChanged(Microsoft::UI::Xaml::Data::PropertyChangedEventHandler const& handler)
@@ -710,11 +722,17 @@ namespace winrt::ClaudeSwitcher::implementation
             }
         }
 
+        std::vector<std::pair<std::uint32_t, std::wstring>> sessions;
         for (auto const& card : m_cards)
         {
-            auto const running = m_runningProcesses.contains(std::wstring{ card.Id() });
-            winrt::get_self<ProfileCardViewModel>(card)->SetRunning(running);
+            auto const processId = RunningProcessFor(card.Id());
+            winrt::get_self<ProfileCardViewModel>(card)->SetRunning(processId.has_value());
+            if (processId)
+            {
+                sessions.emplace_back(*processId, card.Name());
+            }
         }
+        NameTrayIcons(std::move(sessions));
         UpdateStatusText();
     }
 

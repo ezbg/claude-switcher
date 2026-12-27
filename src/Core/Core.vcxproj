@@ -59,6 +59,7 @@
     <ClInclude Include="ShortcutWriter.h" />
     <ClInclude Include="StartupRegistration.h" />
     <ClInclude Include="SystemError.h" />
+    <ClInclude Include="TrayTooltip.h" />
     <ClInclude Include="Utf8File.h" />
   </ItemGroup>
   <ItemGroup>
@@ -76,6 +77,7 @@
     <ClCompile Include="ShortcutWriter.cpp" />
     <ClCompile Include="StartupRegistration.cpp" />
     <ClCompile Include="SystemError.cpp" />
+    <ClCompile Include="TrayTooltip.cpp" />
     <ClCompile Include="Utf8File.cpp" />
   </ItemGroup>
   <ItemGroup>

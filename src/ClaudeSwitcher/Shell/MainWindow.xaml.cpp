@@ -161,7 +161,7 @@ namespace winrt::ClaudeSwitcher::implementation
             {
                 if (auto const self = weak.get())
                 {
-                    self->m_profiles.SetStatusUpdatesPaused(true);
+                    self->m_profiles.StopStatusUpdates();
                     self->AppWindow().Changed(self->m_appWindowChangedToken);
                     self->AppWindow().Closing(self->m_closingToken);
                     self->m_settings.PropertyChanged(self->m_settingsChangedToken);
@@ -298,10 +298,9 @@ namespace winrt::ClaudeSwitcher::implementation
 
     void MainWindow::UpdatePolling()
     {
-        // Nobody can see the cards while the window is minimized or hidden.
         auto const presenter = AppWindow().Presenter().try_as<OverlappedPresenter>();
         auto const minimized = presenter && presenter.State() == OverlappedPresenterState::Minimized;
-        m_profiles.SetStatusUpdatesPaused(minimized || !AppWindow().IsVisible());
+        m_profiles.StartStatusUpdates(minimized || !AppWindow().IsVisible());
     }
 
     void MainWindow::RestoreWindow()

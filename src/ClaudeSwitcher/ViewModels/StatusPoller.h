@@ -4,6 +4,7 @@
 
 #include <winrt/Microsoft.UI.Dispatching.h>
 
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -12,8 +13,8 @@
 
 namespace ClaudeSwitcher::ViewModels
 {
-    // Scans for running Claude sessions every couple of seconds on a thread
-    // pool thread and hands each result to the UI thread.
+    // Scans for running Claude sessions at a set interval on a thread pool
+    // thread and hands each result to the UI thread.
     //
     // Threading: construct, call and destroy on the UI thread that owns the
     // dispatcher queue; the handler also runs there. A scan still in flight
@@ -30,7 +31,7 @@ namespace ClaudeSwitcher::ViewModels
         StatusPoller(StatusPoller const&) = delete;
         StatusPoller& operator=(StatusPoller const&) = delete;
 
-        void Start();
+        void Start(std::chrono::seconds interval);
         void Stop();
         void RefreshNow();
 
