@@ -22,7 +22,7 @@ namespace ClaudeSwitcher
         String PrimaryActionName { get; };
         String MoreOptionsName { get; };
         Microsoft.UI.Xaml.Visibility RunningVisibility { get; };
-        // Edit, Start menu entry and delete apply to saved profiles only.
+        // Edit, order and delete apply to saved profiles only.
         Microsoft.UI.Xaml.Visibility ManageVisibility { get; };
     }
 

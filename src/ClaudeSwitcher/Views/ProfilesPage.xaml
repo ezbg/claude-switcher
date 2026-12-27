@@ -147,8 +147,7 @@
                                 <MenuFlyoutItem
                                     Click="OnStartMenuShortcutClick"
                                     Tag="{x:Bind Id}"
-                                    Text="Add to Start menu"
-                                    Visibility="{x:Bind ManageVisibility}">
+                                    Text="Add to Start menu">
                                     <MenuFlyoutItem.Icon>
                                         <FontIcon Glyph="&#xE8A9;" />
                                     </MenuFlyoutItem.Icon>
