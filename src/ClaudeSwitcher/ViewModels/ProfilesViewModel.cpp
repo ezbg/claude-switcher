@@ -708,6 +708,33 @@ namespace winrt::ClaudeSwitcher::implementation
         m_cards.ReplaceAll(cards);
 
         ApplyInstances(m_lastInstances);
+        UpdateJumpList();
+    }
+
+    void ProfilesViewModel::UpdateJumpList() const
+    {
+        if (m_install.Status != core::InstallStatus::Found)
+        {
+            return;
+        }
+        try
+        {
+            std::vector<core::JumpListEntry> entries;
+            auto const add = [&](std::wstring const& name, std::optional<std::filesystem::path> const& dataDirectory)
+            {
+                entries.push_back({ name, MakeShortcutSpec(name, dataDirectory, *m_install.Installation, core::ShortcutLocation::StartMenu) });
+            };
+            add(DefaultCardName, std::nullopt);
+            for (auto const& profile : m_catalog->Profiles())
+            {
+                add(profile.Name, m_catalog->DataDirectoryFor(profile));
+            }
+            core::WriteJumpList(::ClaudeSwitcher::Shell::AppUserModelId, entries);
+        }
+        catch (std::system_error const&)
+        {
+            // Only a shortcut to what the window already offers.
+        }
     }
 
     void ProfilesViewModel::ApplyInstances(std::vector<core::ClaudeInstance> instances)

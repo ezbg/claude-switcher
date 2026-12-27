@@ -83,6 +83,8 @@ namespace winrt::ClaudeSwitcher::implementation
         // Re-reads the installed Claude package; returns it when it can be started.
         std::optional<::ClaudeSwitcher::Core::ClaudeInstallation> RefreshInstallation(bool reportProblems);
         void RebuildCards();
+        // Lists every account under Claude Switcher in Windows search and on its taskbar button.
+        void UpdateJumpList() const;
         void ApplyInstances(std::vector<::ClaudeSwitcher::Core::ClaudeInstance> instances);
         void UpdateStatusText();
         void ShowMessage(

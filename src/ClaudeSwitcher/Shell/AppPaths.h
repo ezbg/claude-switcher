@@ -10,6 +10,10 @@ namespace ClaudeSwitcher::Shell
     // Folder holding ClaudeSwitcher.exe; empty if Windows cannot report it.
     [[nodiscard]] std::filesystem::path ExecutableDirectory();
 
+    // Groups this app's windows, shortcuts and jump list. The installer sets
+    // the same value on its shortcuts.
+    inline constexpr wchar_t AppUserModelId[] = L"ClaudeSwitcher.App";
+
     // The bundled app icon next to the executable.
     [[nodiscard]] std::filesystem::path BundledAppIcon();
 

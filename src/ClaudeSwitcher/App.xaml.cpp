@@ -23,7 +23,7 @@ namespace winrt::ClaudeSwitcher::implementation
     {
         // A fixed identity, so the taskbar groups the window with a pinned
         // shortcut instead of deriving one from wherever the exe lives.
-        static_cast<void>(SetCurrentProcessExplicitAppUserModelID(L"ClaudeSwitcher.App"));
+        static_cast<void>(SetCurrentProcessExplicitAppUserModelID(::ClaudeSwitcher::Shell::AppUserModelId));
 
 #if defined _DEBUG && !defined DISABLE_XAML_GENERATED_BREAK_ON_UNHANDLED_EXCEPTION
         UnhandledException(

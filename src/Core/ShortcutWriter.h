@@ -5,6 +5,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace ClaudeSwitcher::Core
 {
@@ -49,6 +50,18 @@ namespace ClaudeSwitcher::Core
     // Creates or replaces a .lnk file, creating its folder if needed. Needs
     // COM initialized on the calling thread. Throws std::system_error.
     void WriteShortcut(ShortcutSpec const& spec);
+
+    struct JumpListEntry
+    {
+        std::wstring Title;
+        // Its Location is not used.
+        ShortcutSpec Shortcut;
+    };
+
+    // Replaces the actions Windows shows for an app in search and on a
+    // right-click on its taskbar button. Needs COM initialized on the calling
+    // thread. Throws std::system_error.
+    void WriteJumpList(std::wstring const& appUserModelId, std::vector<JumpListEntry> const& entries);
 
     // The arguments stored in a .lnk file, or nothing when the file is
     // missing or not a readable shortcut. Needs COM on the calling thread.

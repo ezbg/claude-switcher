@@ -11,6 +11,7 @@
 
 #include <windows.h>
 #include <shellapi.h>
+#include <shobjidl_core.h>
 
 #include <winrt/base.h>
 
@@ -522,6 +523,13 @@ namespace
         Require(!core::CanWriteShortcut(spec.Location, L"--user-data-dir=C:\\other"), "another profile's shortcut is kept");
         Require(!core::CanWriteShortcut(notShortcut, spec.Arguments), "a file that is not a shortcut is kept");
         Require(core::CanWriteShortcut(folder.Path() / L"missing.lnk", spec.Arguments), "a free name can be used");
+
+        // Under an id of its own, so an installed Claude Switcher keeps its list. Throws on any refusal.
+        constexpr wchar_t testId[] = L"ClaudeSwitcher.Tests";
+        core::WriteJumpList(testId, { { L"Default", spec }, { L"Work", spec } });
+        winrt::com_ptr<ICustomDestinationList> list;
+        winrt::check_hresult(CoCreateInstance(CLSID_DestinationList, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(list.put())));
+        winrt::check_hresult(list->DeleteList(testId));
     }
 
     void TestAppSettings()
